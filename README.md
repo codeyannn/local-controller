@@ -2,7 +2,7 @@
 
 Aplikasi lokal (**100% offline**) untuk mengubah HP Android menjadi controller **PlayStation (DualShock 4)** atau **Xbox 360** di laptop Windows via kabel USB atau jaringan lokal, tanpa perlu build/install APK.
 
-![Tampilan PS Local Controller](docs/Interface.jpeg)
+![Tampilan PS Local Controller](Interface.jpeg)
 
 ## Fitur Utama
 - **Deteksi Native Windows (`ViGEmBus`)**: Game PC mengenali HP sebagai controller asli (ikon `△ ○ ✕ □` otomatis muncul pada game yang mendukung DualShock 4, maupun mode Xbox 360 untuk game XInput).
