@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0e1016" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="/static/manifest.json" />
+  <link rel="stylesheet" href="/static/style.css" />
+  <title>PS Local Controller</title>
+</head>
+<body>
+  <div id="portrait-hint" class="portrait-hint" aria-live="polite">
+    Putar HP ke posisi <strong>Landscape</strong> untuk bermain.
+  </div>
+
+  <div id="pin-modal" class="pin-modal" hidden>
+    <form id="pin-form" class="pin-card">
+      <h2>Masukkan PIN Server</h2>
+      <p id="pin-msg" class="pin-msg">Lihat PIN di terminal laptop.</p>
+      <input id="pin-input" type="password" inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="PIN" required />
+      <button type="submit" class="pin-submit">Hubungkan</button>
+    </form>
+  </div>
+
+  <main class="controller" aria-label="PlayStation Controller">
+    <!-- Top bar: connection status, system buttons, mode & fullscreen -->
+    <header class="top-bar">
+      <div class="status-group">
+        <span id="status-dot" class="status-dot offline"></span>
+        <span id="status-text" class="status-text">Offline</span>
+        <span id="ping-text" class="ping-text">-- ms</span>
+      </div>
+
+      <div class="system-buttons" data-layout-id="system" data-layout-label="System">
+        <button type="button" class="pill-btn" data-btn="share">SHARE</button>
+        <button type="button" class="ps-btn" data-btn="ps" aria-label="PS Button">PS</button>
+        <button type="button" class="pill-btn" data-btn="options">OPTIONS</button>
+      </div>
+
+      <div class="utility-group">
+        <button type="button" id="players-btn" class="util-btn">1P</button>
+        <button type="button" id="slot-btn" class="util-btn slot-p1" hidden>P1</button>
+        <button type="button" id="edit-btn" class="util-btn">EDIT</button>
+        <button type="button" id="mode-btn" class="util-btn">PS4</button>
+        <button type="button" id="vib-btn" class="util-btn active">VIB</button>
+        <button type="button" id="fs-btn" class="util-btn">FULL</button>
+      </div>
+    </header>
+
+    <!-- Floating layout editor bar (shown only in Edit Mode) -->
+    <div id="edit-toolbar" class="edit-toolbar" hidden>
+      <span id="edit-target" class="edit-target">Pilih tombol lalu geser</span>
+      <label class="edit-scale-wrap">
+        <span>Ukuran</span>
+        <input id="edit-scale" type="range" min="60" max="160" step="5" value="100" disabled />
+        <span id="edit-scale-val">100%</span>
+      </label>
+      <button type="button" id="edit-reset" class="util-btn">RESET</button>
+      <button type="button" id="edit-done" class="util-btn active">DONE</button>
+    </div>
+
+    <!-- Shoulder buttons -->
+    <section class="shoulder-row">
+      <div class="shoulder-pair">
+        <button type="button" class="shoulder-btn trigger" data-btn="l2" data-layout-id="l2" data-layout-label="L2">L2</button>
+        <button type="button" class="shoulder-btn bumper" data-btn="l1" data-layout-id="l1" data-layout-label="L1">L1</button>
+      </div>
+      <div class="shoulder-pair">
+        <button type="button" class="shoulder-btn bumper" data-btn="r1" data-layout-id="r1" data-layout-label="R1">R1</button>
+        <button type="button" class="shoulder-btn trigger" data-btn="r2" data-layout-id="r2" data-layout-label="R2">R2</button>
+      </div>
+    </section>
+
+    <!-- Main thumb controls -->
+    <section class="main-row">
+      <!-- Left side: Left Analog (L3) + D-Pad -->
+      <div class="side left-side">
+        <div class="stick-wrap left-stick-wrap">
+          <div class="stick-zone" data-stick="left" data-layout-id="lstick" data-layout-label="Analog Kiri" aria-label="Left Analog Stick">
+            <div class="stick-knob"></div>
+          </div>
+          <button type="button" class="thumb-btn" data-btn="l3" data-layout-id="l3" data-layout-label="L3">L3</button>
+        </div>
+
+        <div id="dpad" class="dpad" data-layout-id="dpad" data-layout-label="D-Pad" role="group" aria-label="Directional Pad">
+          <div class="dpad-arm up" data-dir="up"></div>
+          <div class="dpad-arm down" data-dir="down"></div>
+          <div class="dpad-arm left" data-dir="left"></div>
+          <div class="dpad-arm right" data-dir="right"></div>
+          <div class="dpad-center"></div>
+        </div>
+      </div>
+
+      <!-- Right side: Right Analog + Face Buttons -->
+      <div class="side right-side">
+        <div class="stick-wrap right-stick-wrap">
+          <div class="stick-zone" data-stick="right" data-layout-id="rstick" data-layout-label="Analog Kanan" aria-label="Right Analog Stick">
+            <div class="stick-knob"></div>
+          </div>
+          <button type="button" class="thumb-btn" data-btn="r3" data-layout-id="r3" data-layout-label="R3">R3</button>
+        </div>
+
+        <div class="face-diamond" data-layout-id="face" data-layout-label="Tombol Aksi" role="group" aria-label="PlayStation Action Buttons">
+          <button type="button" class="face-btn btn-triangle" data-btn="triangle" aria-label="Triangle">
+            <svg viewBox="0 0 36 36" aria-hidden="true"><polygon points="18,6 31,29 5,29" /></svg>
+          </button>
+          <button type="button" class="face-btn btn-square" data-btn="square" aria-label="Square">
+            <svg viewBox="0 0 36 36" aria-hidden="true"><rect x="7" y="7" width="22" height="22" rx="2" /></svg>
+          </button>
+          <button type="button" class="face-btn btn-circle" data-btn="circle" aria-label="Circle">
+            <svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="18" cy="18" r="11.5" /></svg>
+          </button>
+          <button type="button" class="face-btn btn-cross" data-btn="cross" aria-label="Cross">
+            <svg viewBox="0 0 36 36" aria-hidden="true"><line x1="8" y1="8" x2="28" y2="28" /><line x1="28" y1="8" x2="8" y2="28" /></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

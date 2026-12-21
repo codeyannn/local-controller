@@ -1,0 +1,485 @@
+:root {
+  --bg: #0e1016;
+  --surface: #1a1e29;
+  --surface-active: #2c3448;
+  --border: #2c3242;
+  --text: #e8ecf4;
+  --muted: #8a93a6;
+  --accent: #3b82f6;
+  --ok: #22c55e;
+  --err: #ef4444;
+  --tri: #40e0a0;
+  --cir: #ff5c6c;
+  --cro: #5aa9ff;
+  --sqr: #e879c8;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  touch-action: none;
+}
+
+.portrait-hint {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(14, 16, 22, 0.94);
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 24px;
+  font-size: 1.05rem;
+}
+
+.pin-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(14, 16, 22, 0.92);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.pin-modal[hidden] {
+  display: none;
+}
+
+.pin-card {
+  width: min(300px, 90vw);
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: center;
+}
+
+.pin-card h2 {
+  font-size: 1rem;
+}
+
+.pin-msg {
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.pin-msg.err {
+  color: var(--err);
+}
+
+.pin-card input {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font-size: 1.2rem;
+  text-align: center;
+  letter-spacing: 0.25em;
+  user-select: text;
+  -webkit-user-select: text;
+}
+
+.pin-submit {
+  height: 40px;
+  border-radius: 10px;
+  background: var(--accent);
+  border-color: var(--accent);
+  font-weight: 700;
+}
+
+@media (orientation: portrait) {
+  .portrait-hint {
+    display: flex;
+  }
+}
+
+.controller {
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  padding:
+    max(6px, env(safe-area-inset-top))
+    max(14px, env(safe-area-inset-right))
+    max(10px, env(safe-area-inset-bottom))
+    max(14px, env(safe-area-inset-left));
+  gap: 8px;
+}
+
+/* Top bar */
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.status-group,
+.system-buttons,
+.utility-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.status-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--err);
+}
+
+.status-dot.online {
+  background: var(--ok);
+  box-shadow: 0 0 8px var(--ok);
+}
+
+.status-text,
+.ping-text {
+  font-size: 0.75rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+button {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  cursor: pointer;
+  touch-action: none;
+}
+
+/* Custom layout transform applied via CSS variables so drag & scale work without reflow. */
+[data-layout-id] {
+  transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0) scale(var(--scale, 1));
+  transform-origin: center center;
+}
+
+button.pressed {
+  background: var(--surface-active);
+  border-color: var(--accent);
+  transform: translate3d(var(--tx, 0px), var(--ty, 0px), 0) scale(calc(var(--scale, 1) * 0.94));
+}
+
+/* Layout Editor UI */
+.edit-toolbar {
+  position: fixed;
+  top: max(42px, calc(env(safe-area-inset-top) + 38px));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: rgba(20, 24, 36, 0.95);
+  border: 1.5px solid var(--accent);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  max-width: 96vw;
+  white-space: nowrap;
+}
+
+.edit-toolbar[hidden] {
+  display: none;
+}
+
+.edit-target {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--accent);
+  min-width: 86px;
+}
+
+.edit-scale-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.edit-scale-wrap input[type="range"] {
+  width: 96px;
+  accent-color: var(--accent);
+  touch-action: pan-x;
+}
+
+body.edit-mode [data-layout-id] {
+  outline: 1.5px dashed rgba(138, 147, 166, 0.65);
+  outline-offset: 4px;
+  cursor: grab;
+}
+
+body.edit-mode [data-layout-id].layout-selected {
+  outline: 2px solid var(--accent);
+  outline-offset: 5px;
+  z-index: 20;
+}
+
+.pill-btn,
+.util-btn {
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.util-btn.active {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+
+.util-btn.slot-p1 {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.util-btn.slot-p2 {
+  border-color: #f59e0b;
+  color: #f59e0b;
+}
+
+.util-btn[hidden] {
+  display: none;
+}
+
+.ps-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  font-size: 0.72rem;
+  font-weight: 800;
+  border-color: #47526d;
+}
+
+/* Shoulder buttons */
+.shoulder-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+
+.shoulder-pair {
+  display: flex;
+  gap: 8px;
+  width: min(36vw, 240px);
+}
+
+.shoulder-btn {
+  flex: 1;
+  height: 44px;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+}
+
+.shoulder-btn.trigger {
+  background: #202636;
+}
+
+/* Main controls */
+.main-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: center;
+  gap: 12px;
+  min-height: 0;
+}
+
+.side {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  height: 100%;
+  gap: 10px;
+}
+
+/* Slide-friendly D-Pad */
+.dpad {
+  position: relative;
+  width: min(38vh, 148px);
+  height: min(38vh, 148px);
+  touch-action: none;
+}
+
+.dpad-arm {
+  position: absolute;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  pointer-events: none;
+}
+
+.dpad-arm.active {
+  background: var(--surface-active);
+  border-color: var(--accent);
+}
+
+.dpad-arm.up {
+  top: 0;
+  left: 33%;
+  width: 34%;
+  height: 42%;
+}
+
+.dpad-arm.down {
+  bottom: 0;
+  left: 33%;
+  width: 34%;
+  height: 42%;
+}
+
+.dpad-arm.left {
+  left: 0;
+  top: 33%;
+  width: 42%;
+  height: 34%;
+}
+
+.dpad-arm.right {
+  right: 0;
+  top: 33%;
+  width: 42%;
+  height: 34%;
+}
+
+.dpad-center {
+  position: absolute;
+  top: 33%;
+  left: 33%;
+  width: 34%;
+  height: 34%;
+  background: var(--surface);
+  border-radius: 6px;
+  pointer-events: none;
+}
+
+/* Virtual analog sticks */
+.stick-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.stick-zone {
+  position: relative;
+  width: min(34vh, 128px);
+  height: min(34vh, 128px);
+  border-radius: 50%;
+  background: radial-gradient(circle at center, #141824 55%, #1f2536 100%);
+  border: 2px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+}
+
+.stick-zone.active {
+  border-color: var(--accent);
+}
+
+.stick-knob {
+  width: 46%;
+  height: 46%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #3d4760, #23293a);
+  border: 2px solid #576382;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.thumb-btn {
+  width: 44px;
+  height: 24px;
+  border-radius: 999px;
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+/* PlayStation Face Buttons */
+.face-diamond {
+  position: relative;
+  width: min(44vh, 168px);
+  height: min(44vh, 168px);
+}
+
+.face-btn {
+  position: absolute;
+  width: 36%;
+  height: 36%;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.face-btn svg {
+  width: 58%;
+  height: 58%;
+  fill: none;
+  stroke-width: 3.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.btn-triangle {
+  top: 0;
+  left: 32%;
+}
+.btn-triangle svg {
+  stroke: var(--tri);
+}
+
+.btn-square {
+  top: 32%;
+  left: 0;
+}
+.btn-square svg {
+  stroke: var(--sqr);
+}
+
+.btn-circle {
+  top: 32%;
+  right: 0;
+}
+.btn-circle svg {
+  stroke: var(--cir);
+}
+
+.btn-cross {
+  bottom: 0;
+  left: 32%;
+}
+.btn-cross svg {
+  stroke: var(--cro);
+}

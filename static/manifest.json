@@ -1,0 +1,9 @@
+{
+  "name": "PS Local Controller",
+  "short_name": "PS Pad",
+  "start_url": "/",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0e1016",
+  "theme_color": "#0e1016"
+}
